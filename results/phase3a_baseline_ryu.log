@@ -1,0 +1,5 @@
+loading app /home/minhaj/sdn-thesis/controllers/baseline.py
+loading app ryu.controller.ofp_handler
+instantiating app /home/minhaj/sdn-thesis/controllers/baseline.py of BaselineSwitch
+instantiating app ryu.controller.ofp_handler of OFPHandler
+Switch connected: dpid=0000000000000001
