@@ -1,0 +1,25 @@
+loading app /home/minhaj/sdn-thesis/controllers/adaptive.py
+loading app ryu.controller.ofp_handler
+instantiating app /home/minhaj/sdn-thesis/controllers/adaptive.py of AdaptiveSwitch
+instantiating app ryu.controller.ofp_handler of OFPHandler
+Switch connected: dpid=0000000000000001
+Meter 1: h1 capped at 16000 kbps (burst 10000 kbit)
+Meter 2: h2 capped at 16000 kbps (burst 10000 kbit)
+Meter 3: h3 capped at 16000 kbps (burst 10000 kbit)
+Meter 4: h4 capped at 16000 kbps (burst 10000 kbit)
+Meter 5: h5 capped at 16000 kbps (burst 10000 kbit)
+Adaptive control loop active (every 1.0 s)
+Realloc h2: 16.00 -> 1.00 Mbps  (active: h1; h1 active)
+Realloc h3: 16.00 -> 1.00 Mbps  (active: h1; h1 active)
+Realloc h4: 16.00 -> 1.00 Mbps  (active: h1; h1 active)
+Realloc h5: 16.00 -> 1.00 Mbps  (active: h1; h1 active)
+Realloc h1: 16.00 -> 76.00 Mbps  (active: h1; h1 active)
+Realloc h1: 76.00 -> 38.50 Mbps  (active: h1 h2; h2 active)
+Realloc h2: 1.00 -> 38.50 Mbps  (active: h1 h2; h2 active)
+Realloc h1: 38.50 -> 26.00 Mbps  (active: h1 h2 h3; h3 active)
+Realloc h2: 38.50 -> 26.00 Mbps  (active: h1 h2 h3; h3 active)
+Realloc h3: 1.00 -> 26.00 Mbps  (active: h1 h2 h3; h3 active)
+Realloc h2: 26.00 -> 1.00 Mbps  (active: h1 h3; h2 idle)
+Realloc h1: 26.00 -> 38.50 Mbps  (active: h1 h3; h2 idle)
+Realloc h3: 26.00 -> 38.50 Mbps  (active: h1 h3; h2 idle)
+Switch disconnected; polling paused

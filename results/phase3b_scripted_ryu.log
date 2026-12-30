@@ -1,0 +1,10 @@
+loading app /home/minhaj/sdn-thesis/controllers/static_fair.py
+loading app ryu.controller.ofp_handler
+instantiating app /home/minhaj/sdn-thesis/controllers/static_fair.py of StaticFairSwitch
+instantiating app ryu.controller.ofp_handler of OFPHandler
+Switch connected: dpid=0000000000000001
+Meter 1: h1 capped at 16000 kbps (burst 10000 kbit)
+Meter 2: h2 capped at 16000 kbps (burst 10000 kbit)
+Meter 3: h3 capped at 16000 kbps (burst 10000 kbit)
+Meter 4: h4 capped at 16000 kbps (burst 10000 kbit)
+Meter 5: h5 capped at 16000 kbps (burst 10000 kbit)

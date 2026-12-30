@@ -1,0 +1,74 @@
+===== FLOWS =====
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=73.821s, table=0, n_packets=11555, n_bytes=335608865, priority=10,ip,in_port=1,nw_dst=10.0.0.100 actions=meter:1,goto_table:1
+ cookie=0x0, duration=73.821s, table=0, n_packets=4165, n_bytes=122272360, priority=10,ip,in_port=2,nw_dst=10.0.0.100 actions=meter:2,goto_table:1
+ cookie=0x0, duration=73.821s, table=0, n_packets=6195, n_bytes=46781644, priority=10,ip,in_port=3,nw_dst=10.0.0.100 actions=meter:3,goto_table:1
+ cookie=0x0, duration=73.821s, table=0, n_packets=2, n_bytes=196, priority=10,ip,in_port=4,nw_dst=10.0.0.100 actions=meter:4,goto_table:1
+ cookie=0x0, duration=73.821s, table=0, n_packets=2, n_bytes=196, priority=10,ip,in_port=5,nw_dst=10.0.0.100 actions=meter:5,goto_table:1
+ cookie=0x0, duration=73.821s, table=0, n_packets=20669, n_bytes=1380480, priority=0 actions=goto_table:1
+ cookie=0x0, duration=68.288s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=68.283s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=68.258s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=68.251s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=68.225s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=68.215s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=68.190s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=68.187s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=68.173s, table=1, n_packets=10919, n_bytes=728895, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=68.170s, table=1, n_packets=11556, n_bytes=335608851, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=68.150s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=68.148s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=68.136s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=68.133s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=68.123s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=68.120s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=68.109s, table=1, n_packets=3943, n_bytes=264431, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=68.107s, table=1, n_packets=4165, n_bytes=122272304, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=68.084s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=68.081s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=68.069s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=68.066s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=68.056s, table=1, n_packets=5654, n_bytes=376356, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=68.053s, table=1, n_packets=6195, n_bytes=46781588, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=68.023s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=68.020s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=68.009s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=68.005s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=67.969s, table=1, n_packets=3, n_bytes=238, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=67.966s, table=1, n_packets=2, n_bytes=140, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=73.821s, table=1, n_packets=96, n_bytes=6780, priority=0 actions=CONTROLLER:65535
+
+===== METERS =====
+OFPST_METER_CONFIG reply (OF1.3) (xid=0x2):
+meter=4 kbps burst stats bands=
+type=drop rate=1000 burst_size=10000
+
+meter=1 kbps burst stats bands=
+type=drop rate=38500 burst_size=10000
+
+meter=5 kbps burst stats bands=
+type=drop rate=1000 burst_size=10000
+
+meter=2 kbps burst stats bands=
+type=drop rate=1000 burst_size=10000
+
+meter=3 kbps burst stats bands=
+type=drop rate=38500 burst_size=10000
+
+===== METER STATS =====
+OFPST_METER reply (OF1.3) (xid=0x2):
+meter:4 flow_count:1 packet_in_count:0 byte_in_count:0 duration:73.846s bands:
+0: packet_count:0 byte_count:0
+
+meter:1 flow_count:1 packet_in_count:3331 byte_in_count:60236849 duration:73.846s bands:
+0: packet_count:22 byte_count:745724
+
+meter:5 flow_count:1 packet_in_count:0 byte_in_count:0 duration:73.846s bands:
+0: packet_count:0 byte_count:0
+
+meter:2 flow_count:1 packet_in_count:0 byte_in_count:0 duration:73.846s bands:
+0: packet_count:0 byte_count:0
+
+meter:3 flow_count:1 packet_in_count:3069 byte_in_count:24387344 duration:73.846s bands:
+0: packet_count:0 byte_count:0
+

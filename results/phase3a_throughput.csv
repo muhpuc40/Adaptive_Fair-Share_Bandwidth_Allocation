@@ -1,0 +1,9 @@
+timestamp,scenario,test,protocol,host,duration_s,throughput_mbps,tcp_retransmits,udp_loss_pct,expected_min,expected_max,pass
+2026-12-14T12:48:07,static_fair,single_tcp,tcp,h1,20,15.85,3155,,14.4,17.6,True
+2026-12-14T12:48:32,static_fair,all5_tcp,tcp,h1,20,14.83,225,,13,19,True
+2026-12-14T12:48:32,static_fair,all5_tcp,tcp,h2,20,15.65,180,,13,19,True
+2026-12-14T12:48:32,static_fair,all5_tcp,tcp,h3,20,15.32,176,,13,19,True
+2026-12-14T12:48:32,static_fair,all5_tcp,tcp,h4,20,16.11,270,,13,19,True
+2026-12-14T12:48:32,static_fair,all5_tcp,tcp,h5,20,15.42,270,,13,19,True
+2026-12-14T12:48:32,static_fair,all5_tcp,tcp,total,20,77.34,,,72.0,,True
+2026-12-14T12:48:56,static_fair,single_udp,udp,h1,20,15.59,,22.06,13.5,17.6,True
