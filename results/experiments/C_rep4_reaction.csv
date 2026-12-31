@@ -1,0 +1,9 @@
+event,trigger,host,target_mbps,alloc_s,conv_s
+t=0  h1 starts,h1,h1,76.0,1.333,3
+t=15 h2 joins,h2,h1,38.5,1.354,5
+t=15 h2 joins,h2,h2,38.5,1.354,3
+t=30 h3 joins,h3,h1,26.0,1.376,3
+t=30 h3 joins,h3,h2,26.0,1.376,3
+t=30 h3 joins,h3,h3,26.0,1.376,1
+t=45 h2 stops,h2,h1,38.5,4.391,5
+t=45 h2 stops,h2,h3,38.5,4.391,9
