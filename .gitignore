@@ -10,6 +10,7 @@ __pycache__/
 
 # Raw per-run experiment output (large; summaries in results/*.csv, *.txt are kept)
 results/raw/
+results/diag_archive/raw/
 
 # Editor junk
 .vscode/

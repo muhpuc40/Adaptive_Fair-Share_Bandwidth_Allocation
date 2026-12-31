@@ -1,0 +1,60 @@
+===== CPU TEST 2026-12-14 12:51:15  mode=adaptive nproc=2 scale=1 settle=5s =====
+cpu: Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz | MHz start 2496 end 2496
+P1 h1        busy mean   4.9% max   7.9% softirq  0.2% iowait  0.1% steal  0.0% hottest cpu0   5.3%
+     top: iperf3-s:5201 3.4%, ovs-vswitchd 0.6%, iperf3-c:h1 0.4%
+     Mbps h1=76.51 total=76.51 Jain=1.000 target=76.00
+P2 h1+h2     busy mean   7.6% max  14.6% softirq  0.4% iowait  0.1% steal  0.0% hottest cpu1   7.8%
+     top: iperf3-s:5201 2.5%, iperf3-s:5202 2.3%, ksoftirqd/0 0.6%
+     Mbps h1=37.53 h2=35.19 total=72.71 Jain=0.999 target=38.50
+P3 h1+h2+h3  busy mean   7.0% max  12.0% softirq  0.4% iowait  0.0% steal  0.0% hottest cpu0   7.4%
+     top: iperf3-s:5202 2.3%, iperf3-s:5201 2.2%, iperf3-s:5203 1.8%
+     Mbps h1=25.70 h2=26.17 h3=15.32 total=67.19 Jain=0.952 target=26.00
+P4 h1+h3     busy mean   4.2% max   5.6% softirq  0.1% iowait  0.0% steal  0.0% hottest cpu1   4.3%
+     top: iperf3-s:5203 2.1%, iperf3-s:5201 1.9%, ksoftirqd/1 0.6%
+     Mbps h1=39.09 h3=35.45 total=74.54 Jain=0.998 target=38.50
+
+===== CPU TEST 2026-12-14 12:54:06  mode=prewarm nproc=2 scale=1 settle=5s =====
+cpu: Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz | MHz start 2496 end 2496
+P1 h1        busy mean   4.0% max   5.0% softirq  0.2% iowait  0.0% steal  0.0% hottest cpu0   4.2%
+     top: iperf3-s:5201 3.4%, ovs-vswitchd 0.5%, iperf3-c:h1 0.5%
+     Mbps h1=75.96 total=75.96 Jain=1.000 target=76.00
+P2 h1+h2     busy mean   5.1% max  13.1% softirq  0.2% iowait  0.0% steal  0.0% hottest cpu0   5.6%
+     top: iperf3-s:5202 2.1%, iperf3-s:5201 2.0%, ryu-manager 0.5%
+     Mbps h1=38.16 h2=37.95 total=76.11 Jain=1.000 target=38.50
+P3 h1+h2+h3  busy mean   4.3% max   5.9% softirq  0.2% iowait  0.0% steal  0.0% hottest cpu1   4.4%
+     top: iperf3-s:5201 2.0%, iperf3-s:5202 1.9%, iperf3-s:5203 1.7%
+     Mbps h1=25.91 h2=26.48 h3=10.22 total=62.61 Jain=0.885 target=26.00
+P4 h1+h3     busy mean   6.7% max  12.9% softirq  0.5% iowait  0.0% steal  0.0% hottest cpu0   6.6%
+     top: iperf3-s:5201 4.2%, iperf3-s:5203 3.8%, ovs-vswitchd 0.8%
+     Mbps h1=38.68 h3=21.32 total=60.00 Jain=0.923 target=38.50
+
+===== CPU TEST 2026-12-14 12:56:08  mode=scripted nproc=2 scale=1 settle=5s =====
+cpu: Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz | MHz start 2496 end 2496
+P1 h1        busy mean   5.4% max  13.6% softirq  0.3% iowait  0.0% steal  0.0% hottest cpu1   5.7%
+     top: iperf3-s:5201 3.5%, iperf3-c:h1 0.7%, ovs-vswitchd 0.6%
+     Mbps h1=76.02 total=76.02 Jain=1.000 target=76.00
+P2 h1+h2     busy mean  17.0% max  22.9% softirq  1.2% iowait  0.0% steal  0.0% hottest cpu0  18.9%
+     top: iperf3-s:5202 3.9%, iperf3-s:5201 3.2%, ksoftirqd/0 1.4%
+     Mbps h1=38.05 h2=37.64 total=75.69 Jain=1.000 target=38.50
+P3 h1+h2+h3  busy mean  10.3% max  24.3% softirq  1.1% iowait  0.1% steal  0.0% hottest cpu0  10.8%
+     top: iperf3-s:5202 3.6%, iperf3-s:5201 3.4%, iperf3-s:5203 3.0%
+     Mbps h1=25.82 h2=25.86 h3=6.88 total=58.56 Jain=0.827 target=26.00
+P4 h1+h3     busy mean  11.0% max  16.1% softirq  1.7% iowait  0.1% steal  0.0% hottest cpu0  11.1%
+     top: iperf3-s:5201 6.4%, iperf3-s:5203 5.6%, ksoftirqd/0 1.6%
+     Mbps h1=38.47 h3=16.00 total=54.47 Jain=0.855 target=38.50
+
+===== CPU TEST 2026-12-14 12:58:04  mode=scripted nproc=2 scale=0.5 settle=5s =====
+cpu: Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz | MHz start 2496 end 2496
+P1 h1        busy mean   9.5% max  23.8% softirq  0.8% iowait  0.2% steal  0.0% hottest cpu0  11.6%
+     top: iperf3-s:5201 7.6%, ksoftirqd/0 0.6%, ovs-vswitchd 0.6%
+     Mbps h1=37.96 total=37.96 Jain=1.000 target=38.00
+P2 h1+h2     busy mean  16.0% max  34.2% softirq  1.3% iowait  0.1% steal  0.0% hottest cpu0  17.4%
+     top: iperf3-s:5201 4.2%, iperf3-s:5202 3.9%, ksoftirqd/1 0.9%
+     Mbps h1=19.13 h2=18.87 total=38.00 Jain=1.000 target=19.25
+P3 h1+h2+h3  busy mean  13.0% max  29.4% softirq  1.5% iowait  0.0% steal  0.0% hottest cpu0  14.3%
+     top: iperf3-s:5201 4.2%, iperf3-s:5202 4.1%, iperf3-s:5203 3.7%
+     Mbps h1=13.09 h2=13.14 h3=13.30 total=39.52 Jain=1.000 target=13.00
+P4 h1+h3     busy mean   4.5% max   5.9% softirq  0.2% iowait  0.0% steal  0.0% hottest cpu0   5.0%
+     top: iperf3-s:5203 3.6%, iperf3-s:5201 3.4%, ovs-vswitchd 0.5%
+     Mbps h1=19.34 h3=19.34 total=38.68 Jain=1.000 target=19.25
+
