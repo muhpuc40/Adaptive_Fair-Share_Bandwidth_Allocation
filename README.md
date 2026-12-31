@@ -3,10 +3,10 @@
 An SDN thesis project using Ryu (OpenFlow 1.3) and Mininet. Every host is
 guaranteed a fair share of a shared bottleneck, and hosts that need more can
 borrow bandwidth that other hosts are leaving idle. This repository has
-Phases 1–3b so far: the environment, the topology, the baseline and static
-fair-share controllers, the OpenFlow meter calibration, and the adaptive
-controller with its staged test. Phase 4 (repeated experiments) has started
-with the environment probe, `probe.py`.
+Phases 1–4: the environment and topology, the baseline and static fair-share
+controllers, the OpenFlow meter calibration, the adaptive controller with its
+staged test, and the repeated experiments (A baseline, B static, C adaptive)
+with their analysis.
 
 ## Folder layout
 
@@ -17,6 +17,8 @@ sdn-thesis/
 ├── run_phase3a.py        # Phase 3a: Scenario A (baseline) vs Scenario B (static fair share)
 ├── run_phase3b_test.py   # Phase 3b: staged 60 s test of the adaptive controller, plus diagnostic modes
 ├── probe.py              # Phase 4: environment probe (is the machine quiet enough to measure?)
+├── run_experiments.py    # Phase 4: repeated, interleaved runs of scenarios A, B, C
+├── analyze.py            # Phase 4: tables and figures from results/experiments/
 ├── calibrate.py          # Meter / HTB calibration sweep
 ├── controllers/
 │   ├── baseline.py       # Scenario A: L2 learning switch, no rate limiting
@@ -24,7 +26,10 @@ sdn-thesis/
 │   ├── adaptive.py       # Scenario C: adaptive fair share with idle-bandwidth borrowing
 │   ├── static_fixed.py   # Diagnostic: fixed 26 Mbps meters for h1–h3 (mode static26)
 │   └── calib_meter.py    # Calibration app used by calibrate.py
+├── docs/NOTES.md         # Measured facts behind the design decisions
 ├── results/              # Thesis data: *.csv, *.txt summaries and controller logs
+│   ├── experiments/      # Phase 4 runs: runs.csv and per-run CSVs
+│   ├── figures/          # Phase 4 figures (created by analyze.py)
 │   ├── diag_archive/     # Archived output of the Phase 3b diagnostic runs
 │   ├── phase4_probes/    # Timeline of every probe (created by probe.py)
 │   └── raw/              # Raw iperf3 JSON per run (git-ignored)
@@ -87,6 +92,14 @@ sudo python3 run_phase3b_test.py
 
 # Phase 4: environment probe (exit code 1 if the machine is too noisy)
 sudo python3 probe.py
+
+# Phase 4: full series, 5 repeats of A, B, C (about 2 minutes per run or probe)
+sudo python3 run_experiments.py --repeats 5 --probe-every 1
+sudo python3 run_experiments.py --repeats 5 --probe-every 1 --resume   # after a crash or noisy probe
+sudo python3 run_experiments.py --rerun-suspect --probe-every 1        # repeat runs that are not clean
+
+# Phase 4: tables and figures (no root; needs the venv's matplotlib)
+ryu-env/bin/python analyze.py
 
 # Meter calibration (about 40–50 minutes)
 sudo python3 calibrate.py
@@ -185,16 +198,50 @@ fixed in advance, so h1–h3 should get equal shares in P3. If the P3 Jain index
 is below 0.99, the environment is noisy: plug in the charger, select High
 performance, close other applications, or run later.
 
-`probe.py` also has the functions for tagging experiment runs with the probes
-before and after them (`tag_runs()`). A run is noisy if either probe was below
-0.99, and clean only if both probes exist and passed.
+## Phase 4: experiments (`run_experiments.py`)
 
-The Phase 4 experiment runner and `analyze.py` are not written yet.
+Scenarios: **A** `baseline.py` (no meters), **B** `static_fair.py` (16 Mbps per
+host), **C** `adaptive.py`. Each run is the staged traffic of Phase 3b, using the
+same code. In addition h5, otherwise idle, pings the server every 0.2 s for
+latency and loss. The order is A,B,C,A,B,C,… so that drift does not favour one
+scenario, and `mn -c` runs before every run.
+
+- **Probe:** before the first and after the last run, and with `--probe-every K`
+  after every K repeats. A noisy probe stops the series unless `--force`.
+- **`noisy`:** `True` if the probe before or after the run was below 0.99.
+  Blank if one of them is missing; such a run is not counted as clean.
+- **`suspect`:** h1 alone (P1) was below 80 (A), 14 (B) or 70 (C) Mbps.
+- **`--resume`** does only the missing runs. Within 30 minutes of the last run
+  it continues the same session, so earlier runs still get their second probe.
+- **`--rerun-suspect`** repeats runs that are suspect, noisy or lack a probe.
+  The repeat is stored as `<scenario>_rep<k>_try2`; the old run is kept.
+
+Files in `results/experiments/`:
+
+| File | Content |
+|---|---|
+| `runs.csv` | One row per run and probe, in time order, with the tags above |
+| `<tag>_timeline.csv` | The Phase 3b timeline columns plus `cpu_busy_pct`, `ping_rtt_ms`, `ping_lost` |
+| `<tag>_phases.csv` | Per phase: Mbps per host, total, utilization of C, Jain, sending hosts, RTT mean/p95, ping loss, retransmits, CPU |
+| `C_*_reaction.csv` | `alloc_s` (event to meter change) and `conv_s` (event to within 10 % of the target) |
+| `C_*_adaptive_log.csv`, `C_*_adaptive_events.csv` | Controller logs of that run |
+
+Phase metrics leave out the first 5 s of each phase. The exception is
+`retx_total_full`, which counts retransmits over the whole phase. Raw iperf3,
+ping and controller output is in `results/raw/experiments/` (git-ignored).
+
+## Phase 4: analysis (`analyze.py`)
+
+Reports mean ± sample standard deviation for **clean** runs (not noisy, not
+suspect) and for **all** finished runs separately, with the number of runs in
+every cell. It writes `results/summary.csv`, `results/summary.md` and the figures
+`results/figures/<name>_clean.png` and `<name>_all.png`: throughput over time,
+utilization, Jain index, latency with retransmits, and reaction time of C.
 
 ## Diagnostic archive (`results/diag_archive/`)
 
-Output of the diagnostic runs of 14 December 2026, kept as evidence and not used
-as thesis results:
+Output of diagnostic runs, kept as evidence and not used as thesis results. From
+14 December 2026:
 
 - `phase3b_prewarm_*`, `phase3b_scripted_*` (scale 1.0) and
   `phase3b_scripted_s0.5_*` (scale 0.5);
@@ -202,5 +249,10 @@ as thesis results:
   for the adaptive run of the same day;
 - `raw/`: their raw iperf3 JSON (git-ignored).
 
-New diagnostic runs still write to `results/`, so they do not overwrite the
-archive.
+`probe_20261231/` holds the full output of the probe of 31 December 2026 (clean,
+P3 Jain 1.000).
+
+New diagnostic runs and probes still write to `results/phase3b_scripted*` etc.
+and append to `results/cpu_test_summary_<n>cpu.txt`. Those files are git-ignored;
+move them into the archive to keep them. The timeline of every probe is kept in
+`results/phase4_probes/`.

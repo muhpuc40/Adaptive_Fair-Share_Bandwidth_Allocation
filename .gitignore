@@ -12,6 +12,14 @@ __pycache__/
 results/raw/
 results/diag_archive/raw/
 
+# New diagnostic / probe output (keep a run by moving it to results/diag_archive/)
+/results/phase3b_scripted*
+/results/phase3b_prewarm*
+/results/phase3b_static26*
+/results/cpu_test_*
+/results/diag_*
+!/results/diag_archive/
+
 # Editor junk
 .vscode/
 .idea/

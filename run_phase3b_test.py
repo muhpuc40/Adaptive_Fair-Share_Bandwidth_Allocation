@@ -131,6 +131,7 @@ CTRL_PORT = 6653
 BASE_IPERF_PORT = 5201
 TOTAL_S = 60
 METERS = [1, 2, 3, 4, 5]
+PING_INTERVAL_S = 0.2       # optional latency ping (execute_run ping_host)
 SERVER_SW_PORT = "s1-eth6"  # switch port towards the server (shared link)
 
 # Schedule: host -> (start time s, run length s). h2: 15..45, h3: 30..60.
@@ -556,7 +557,7 @@ def ss_delta(samples, k, h, key):
 
 
 # ---------------------------------------------------------------------- #
-# Running the scenario
+# Running the scenario (functions below are shared with run_experiments.py)
 # ---------------------------------------------------------------------- #
 def run_scenario(net, t0, raw_dir):
     """Launch the iperf3 clients on schedule relative to t0. Returns
@@ -635,8 +636,192 @@ def load_controller_logs():
     return polls, events
 
 
+def known_modifies(events, sampler, t0):
+    """Known MODIFY times per meter (scenario clock), for counter resets."""
+    modifies = {m: [] for m in METERS}
+    for e in events:
+        modifies[int(e["host"][1:])].append(float(e["timestamp"]) - t0)
+    if sampler.prewarm_epoch:
+        modifies[3].append(sampler.prewarm_epoch - t0)
+    for ts, m, _old, _new, _rc in sampler.script_log:
+        modifies[m].append(ts - t0)
+    return modifies
+
+
+def mean_mbps_per_phase(series, settle):
+    """{phase name: {sending host: mean Mbps over [start + settle, end)}}."""
+    return {name: {h: mean([series[h].get(t) for t in range(a + settle, b)])
+                   for h in active}
+            for name, a, b, active in PHASES}
+
+
+def reaction_times(events, series, t0, mode="adaptive", scale=1.0):
+    """[(event label, trigger host, host, target Mbps, alloc_s, conv_s)];
+    None = no meter change / never converged."""
+    # alloc_s : event -> first meter change for the trigger host (controller
+    #           reaction: detection + one poll + MeterMod). Adaptive only.
+    # conv_s  : event -> end of the first 1-s interval in which the host's
+    #           throughput is within 10 % of its new target.
+    out = []
+    for label, te, trigger in EVENTS:
+        alloc = next((float(e["timestamp"]) - (t0 + te) for e in events
+                      if e["host"] == trigger
+                      and float(e["timestamp"]) >= t0 + te), None)
+        phase = next(p for p in PHASES if p[1] == te)
+        target = expected_share(len(phase[3]), mode, scale)
+        for h in phase[3]:
+            conv = next((t + 1 - te for t in range(te, phase[2])
+                         if series[h].get(t) is not None
+                         and abs(series[h][t] - target) <= 0.10 * target),
+                        None)
+            out.append((label, trigger, h, target, alloc, conv))
+    return out
+
+
 def fmt(v, spec=".2f"):
     return "" if v is None else format(v, spec)
+
+
+def execute_run(app, label, samples_txt, ryu_log, ovs_dump, raw_dir,
+                prewarm=False, script=None, scale=1.0, ping_host=None):
+    """Clean up (mn -c), start controllers/<app>.py and the topology, run the
+    staged scenario once and tear everything down again. Needs root.
+
+    ping_host: optionally ping the server from this (otherwise idle) host
+    during the whole run. Also used by run_experiments.py.
+    Returns dict(t0, results, sampler, cpu_intervals, model, mhz_start,
+    mhz_end, ping_text)."""
+    cleanup()  # remove leftovers from an interrupted earlier run
+    os.makedirs(raw_dir, exist_ok=True)
+
+    # ---- run -----------------------------------------------------------
+    ryu = start_ryu(app, ryu_log)
+    net = build_net()
+    servers = []
+    ping = None
+    ping_text = ""
+    sampler = cpu_sampler = None
+    model, mhz_start = cpu_model(), cpu_mhz()
+    try:
+        net.start()
+        if not net.waitConnected(timeout=15):
+            raise RuntimeError("switch did not connect to the controller")
+        time.sleep(1)
+        loss = net.pingAll()
+        if loss > 0:
+            raise RuntimeError(f"pingall lost {loss}% - forwarding is broken")
+
+        srv = net.get("server")
+        for i in range(len(HOSTS)):
+            servers.append(srv.popen(
+                ["iperf3", "-s", "-p", str(BASE_IPERF_PORT + i)],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        # Let the controller see a few quiet polls, so every host is idle
+        # and all meters are at the static share before t = 0.
+        time.sleep(config.IDLE_POLLS * config.POLL_INTERVAL_S + 2)
+
+        info(f"*** [{label}] Staged scenario: h1 0-60 s, h2 15-45 s, "
+             f"h3 30-60 s (scale {scale:g})\n")
+        mhz_start = cpu_mhz()
+        t0 = time.time() + 0.5
+        sampler = Sampler(net, t0, samples_txt,
+                          prewarm=prewarm, script=script)
+        cpu_sampler = CpuSampler(t0, ryu.pid)
+        sampler.start()
+        cpu_sampler.start()
+        if ping_host:
+            # -D: epoch time per line; -O: also report unanswered requests.
+            ping = net.get(ping_host).popen(
+                ["env", "LC_ALL=C", "ping", "-n", "-D", "-O",
+                 "-i", str(PING_INTERVAL_S), "-w", str(TOTAL_S + 2),
+                 SERVER_IP],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        results = run_scenario(net, t0, raw_dir)
+        if ping:
+            ping_text = ping.communicate(timeout=30)[0].decode()
+        sampler.join(timeout=max(0, TOTAL_S + 10 - (time.time() - t0)))
+        cpu_sampler.join(timeout=max(0, TOTAL_S + 10 - (time.time() - t0)))
+        mhz_end = cpu_mhz()
+        time.sleep(2)  # one or two more polls after the end, for the log
+
+        with open(ovs_dump, "w") as f:
+            for title, cmd in [
+                ("FLOWS", "ovs-ofctl -O OpenFlow13 dump-flows s1"),
+                ("METERS", "ovs-ofctl -O OpenFlow13 dump-meters s1"),
+                ("METER STATS", "ovs-ofctl -O OpenFlow13 meter-stats s1"),
+            ]:
+                f.write(f"===== {title} =====\n{ovs(cmd)}\n")
+    finally:
+        if sampler is not None:
+            sampler.stop_evt.set()
+        if cpu_sampler is not None:
+            cpu_sampler.stop_evt.set()
+        if ping is not None and ping.poll() is None:
+            ping.terminate()
+        for p in servers:
+            p.terminate()
+        net.stop()
+        stop_ryu(ryu)
+    return dict(t0=t0, results=results, sampler=sampler,
+                cpu_intervals=cpu_sampler.intervals, model=model,
+                mhz_start=mhz_start, mhz_end=mhz_end, ping_text=ping_text)
+
+
+def build_timeline(series, sender, smp, modifies):
+    """(column names, one row dict per second) of the timeline CSV."""
+    # Per-second timeline. Row t covers [t, t+1): throughput / retransmits
+    # from iperf3; meter in/drop = counter difference between the samples at
+    # t and t+1; meter rate/burst = configuration read at t+1 (end of the
+    # second, i.e. what the meter enforced at the time, like before).
+    cols = (["t_s", "phase"]
+            + [f"{h}_mbps" for h in HOSTS] + ["total_mbps"]
+            + [f"{h}_{c}" for h in HOSTS
+               for c in ("retx", "cwnd_kB", "rtt_ms", "rwnd_lim_pct",
+                         "sndbuf_lim_pct", "snd_wnd_kB", "unacked")]
+            + [f"m{m}_{c}" for m in METERS
+               for c in ("rate_kbps", "burst_kbit", "in_mbps", "drop_mbps",
+                         "in_bytes", "drop_bytes", "reset")]
+            + ["srvq_backlog_kB", "srvq_drops"])
+    rows = []
+    for t in range(TOTAL_S):
+        phase = next(p[0] for p in PHASES if p[1] <= t < p[2])
+        meas = [series[h].get(t) for h in HOSTS]
+        row = {"t_s": t, "phase": phase,
+               "total_mbps": f"{sum(m for m in meas if m):.2f}"}
+        for h, m in zip(HOSTS, meas):
+            row[f"{h}_mbps"] = fmt(m)
+            retx, cwnd, rtt = sender[h].get(t, (None, None, None))
+            row[f"{h}_retx"] = fmt(retx, "d")
+            row[f"{h}_cwnd_kB"] = fmt(cwnd / 1000 if cwnd else None, ".1f")
+            row[f"{h}_rtt_ms"] = fmt(rtt)
+            for key, col in (("rwnd_ms", "rwnd_lim_pct"),
+                             ("sndbuf_ms", "sndbuf_lim_pct")):
+                d = ss_delta(smp, t, h, key)
+                busy = ss_delta(smp, t, h, "busy_ms")
+                row[f"{h}_{col}"] = (fmt(100 * d / busy, ".0f")
+                                     if d is not None and busy else "")
+            s_end = (smp.get(t + 1) or {}).get("ss", {}).get(h)
+            row[f"{h}_snd_wnd_kB"] = fmt(
+                s_end["snd_wnd"] / 1000 if s_end and s_end["snd_wnd"]
+                else None, ".1f")
+            row[f"{h}_unacked"] = fmt(s_end["unacked"] if s_end else None,
+                                      ".0f")
+        for mid in METERS:
+            d = meter_deltas(smp, t, mid, modifies[mid])
+            cfg = (smp.get(t + 1) or {}).get("config", {}).get(mid)
+            row[f"m{mid}_rate_kbps"] = cfg[0] if cfg else ""
+            row[f"m{mid}_burst_kbit"] = cfg[1] if cfg and cfg[1] else ""
+            if d:
+                row[f"m{mid}_in_bytes"], row[f"m{mid}_drop_bytes"] = d[0], d[1]
+                row[f"m{mid}_in_mbps"] = f"{d[0] * 8 / 1e6:.2f}"
+                row[f"m{mid}_drop_mbps"] = f"{d[1] * 8 / 1e6:.2f}"
+                row[f"m{mid}_reset"] = d[2]
+        a, b = smp.get(t), smp.get(t + 1)
+        if a and b:
+            row["srvq_backlog_kB"] = f"{b['tc'][1] / 1000:.1f}"
+            row["srvq_drops"] = b["tc"][0] - a["tc"][0]
+        rows.append(row)
+    return cols, rows
 
 
 def cpu_block(args, nproc, model, mhz_start, mhz_end, cpu_iv, phase_means):
@@ -726,64 +911,11 @@ def main():
                  "controller first; this script starts its own.")
 
     setLogLevel("info")
-    cleanup()  # remove leftovers from an interrupted earlier run
-    os.makedirs(raw_dir, exist_ok=True)
-
-    # ---- run -----------------------------------------------------------
-    ryu = start_ryu(app, ryu_log)
-    net = build_net()
-    servers = []
-    sampler = cpu_sampler = None
-    model, mhz_start = cpu_model(), cpu_mhz()
-    try:
-        net.start()
-        if not net.waitConnected(timeout=15):
-            raise RuntimeError("switch did not connect to the controller")
-        time.sleep(1)
-        loss = net.pingAll()
-        if loss > 0:
-            raise RuntimeError(f"pingall lost {loss}% - forwarding is broken")
-
-        srv = net.get("server")
-        for i in range(len(HOSTS)):
-            servers.append(srv.popen(
-                ["iperf3", "-s", "-p", str(BASE_IPERF_PORT + i)],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-        # Let the controller see a few quiet polls, so every host is idle
-        # and all meters are at the static share before t = 0.
-        time.sleep(config.IDLE_POLLS * config.POLL_INTERVAL_S + 2)
-
-        info(f"*** [{args.mode}] Staged scenario: h1 0-60 s, h2 15-45 s, "
-             f"h3 30-60 s (scale {args.scale:g})\n")
-        mhz_start = cpu_mhz()
-        t0 = time.time() + 0.5
-        sampler = Sampler(net, t0, samples_txt,
-                          prewarm=(args.mode == "prewarm"), script=script)
-        cpu_sampler = CpuSampler(t0, ryu.pid)
-        sampler.start()
-        cpu_sampler.start()
-        results = run_scenario(net, t0, raw_dir)
-        sampler.join(timeout=max(0, TOTAL_S + 10 - (time.time() - t0)))
-        cpu_sampler.join(timeout=max(0, TOTAL_S + 10 - (time.time() - t0)))
-        mhz_end = cpu_mhz()
-        time.sleep(2)  # one or two more polls after the end, for the log
-
-        with open(ovs_dump, "w") as f:
-            for title, cmd in [
-                ("FLOWS", "ovs-ofctl -O OpenFlow13 dump-flows s1"),
-                ("METERS", "ovs-ofctl -O OpenFlow13 dump-meters s1"),
-                ("METER STATS", "ovs-ofctl -O OpenFlow13 meter-stats s1"),
-            ]:
-                f.write(f"===== {title} =====\n{ovs(cmd)}\n")
-    finally:
-        if sampler is not None:
-            sampler.stop_evt.set()
-        if cpu_sampler is not None:
-            cpu_sampler.stop_evt.set()
-        for p in servers:
-            p.terminate()
-        net.stop()
-        stop_ryu(ryu)
+    run = execute_run(app, args.mode, samples_txt, ryu_log, ovs_dump, raw_dir,
+                      prewarm=(args.mode == "prewarm"), script=script,
+                      scale=args.scale)
+    t0, results, sampler = run["t0"], run["results"], run["sampler"]
+    model, mhz_start, mhz_end = run["model"], run["mhz_start"], run["mhz_end"]
 
     # ---- analyse -------------------------------------------------------
     series = {h: per_second_series(t0, launched, data)
@@ -799,75 +931,16 @@ def main():
                 dst = os.path.join(RESULTS, f"phase3b{tag}_"
                                    + os.path.basename(src))
                 subprocess.run(["cp", src, dst])
-    # Known MODIFY times per meter (scenario clock), for counter resets.
-    modifies = {m: [] for m in METERS}
-    for e in events:
-        modifies[int(e["host"][1:])].append(float(e["timestamp"]) - t0)
-    if sampler.prewarm_epoch:
-        modifies[3].append(sampler.prewarm_epoch - t0)
-    for ts, m, _old, _new, _rc in sampler.script_log:
-        modifies[m].append(ts - t0)
+    modifies = known_modifies(events, sampler, t0)
 
-    # Per-second timeline. Row t covers [t, t+1): throughput / retransmits
-    # from iperf3; meter in/drop = counter difference between the samples at
-    # t and t+1; meter rate/burst = configuration read at t+1 (end of the
-    # second, i.e. what the meter enforced at the time, like before).
-    cols = (["t_s", "phase"]
-            + [f"{h}_mbps" for h in HOSTS] + ["total_mbps"]
-            + [f"{h}_{c}" for h in HOSTS
-               for c in ("retx", "cwnd_kB", "rtt_ms", "rwnd_lim_pct",
-                         "sndbuf_lim_pct", "snd_wnd_kB", "unacked")]
-            + [f"m{m}_{c}" for m in METERS
-               for c in ("rate_kbps", "burst_kbit", "in_mbps", "drop_mbps",
-                         "in_bytes", "drop_bytes", "reset")]
-            + ["srvq_backlog_kB", "srvq_drops"])
-    rows = []
-    for t in range(TOTAL_S):
-        phase = next(p[0] for p in PHASES if p[1] <= t < p[2])
-        meas = [series[h].get(t) for h in HOSTS]
-        row = {"t_s": t, "phase": phase,
-               "total_mbps": f"{sum(m for m in meas if m):.2f}"}
-        for h, m in zip(HOSTS, meas):
-            row[f"{h}_mbps"] = fmt(m)
-            retx, cwnd, rtt = sender[h].get(t, (None, None, None))
-            row[f"{h}_retx"] = fmt(retx, "d")
-            row[f"{h}_cwnd_kB"] = fmt(cwnd / 1000 if cwnd else None, ".1f")
-            row[f"{h}_rtt_ms"] = fmt(rtt)
-            for key, col in (("rwnd_ms", "rwnd_lim_pct"),
-                             ("sndbuf_ms", "sndbuf_lim_pct")):
-                d = ss_delta(smp, t, h, key)
-                busy = ss_delta(smp, t, h, "busy_ms")
-                row[f"{h}_{col}"] = (fmt(100 * d / busy, ".0f")
-                                     if d is not None and busy else "")
-            s_end = (smp.get(t + 1) or {}).get("ss", {}).get(h)
-            row[f"{h}_snd_wnd_kB"] = fmt(
-                s_end["snd_wnd"] / 1000 if s_end and s_end["snd_wnd"]
-                else None, ".1f")
-            row[f"{h}_unacked"] = fmt(s_end["unacked"] if s_end else None,
-                                      ".0f")
-        for mid in METERS:
-            d = meter_deltas(smp, t, mid, modifies[mid])
-            cfg = (smp.get(t + 1) or {}).get("config", {}).get(mid)
-            row[f"m{mid}_rate_kbps"] = cfg[0] if cfg else ""
-            row[f"m{mid}_burst_kbit"] = cfg[1] if cfg and cfg[1] else ""
-            if d:
-                row[f"m{mid}_in_bytes"], row[f"m{mid}_drop_bytes"] = d[0], d[1]
-                row[f"m{mid}_in_mbps"] = f"{d[0] * 8 / 1e6:.2f}"
-                row[f"m{mid}_drop_mbps"] = f"{d[1] * 8 / 1e6:.2f}"
-                row[f"m{mid}_reset"] = d[2]
-        a, b = smp.get(t), smp.get(t + 1)
-        if a and b:
-            row["srvq_backlog_kB"] = f"{b['tc'][1] / 1000:.1f}"
-            row["srvq_drops"] = b["tc"][0] - a["tc"][0]
-        rows.append(row)
-
+    cols, rows = build_timeline(series, sender, smp, modifies)
     with open(timeline_csv, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, restval="")
         w.writeheader()
         w.writerows(rows)
 
     # Per-second CPU timeline. Row t covers [t, t+1).
-    cpu_iv = cpu_sampler.intervals
+    cpu_iv = run["cpu_intervals"]
     cpu_names = sorted({n for iv in cpu_iv.values() for n in iv["cpus"]},
                        key=lambda n: -1 if n == "cpu" else int(n[3:]))
     proc_names = sorted({n for iv in cpu_iv.values() for n in iv["procs"]})
@@ -901,11 +974,9 @@ def main():
           "Jain over the hosts sending in that phase.\n")
     head = f"{'phase':13} {'t (s)':>7} " + " ".join(f"{h:>7}" for h in HOSTS)
     print(head + f" {'total':>7} {'Jain':>6} {'target':>7}")
-    phase_means = {}
+    phase_means = mean_mbps_per_phase(series, args.settle)
     for name, a, b, active in PHASES:
-        secs = range(a + args.settle, b)
-        means = {h: mean([series[h].get(t) for t in secs]) for h in active}
-        phase_means[name] = means
+        means = phase_means[name]
         cells = " ".join(f"{means[h]:7.2f}" if h in means else f"{'-':>7}"
                          for h in HOSTS)
         total = sum(means.values())
@@ -948,26 +1019,13 @@ def main():
         print(f"h3 retransmits in {name}: {retx}")
 
     # ---- summary: reaction / convergence per change --------------------
-    # alloc_s : event -> first meter change for the trigger host (controller
-    #           reaction: detection + one poll + MeterMod). Adaptive only.
-    # conv_s  : event -> end of the first 1-s interval in which the host's
-    #           throughput is within 10 % of its new target.
     print(f"\n{'change':16} {'host':5} {'target':>7} {'alloc_s':>8} "
           f"{'conv_s':>7}")
-    for label, te, trigger in EVENTS:
-        alloc = next((float(e["timestamp"]) - (t0 + te) for e in events
-                      if e["host"] == trigger
-                      and float(e["timestamp"]) >= t0 + te), None)
-        phase = next(p for p in PHASES if p[1] == te)
-        target = expected_share(len(phase[3]), args.mode, args.scale)
-        for h in phase[3]:
-            conv = next((t + 1 - te for t in range(te, phase[2])
-                         if series[h].get(t) is not None
-                         and abs(series[h][t] - target) <= 0.10 * target),
-                        None)
-            a_txt = f"{alloc:8.2f}" if alloc is not None else f"{'n/a':>8}"
-            c_txt = f"{conv:7.0f}" if conv is not None else f"{'never':>7}"
-            print(f"{label:16} {h:5} {target:7.2f} {a_txt} {c_txt}")
+    for label, _trigger, h, target, alloc, conv in reaction_times(
+            events, series, t0, args.mode, args.scale):
+        a_txt = f"{alloc:8.2f}" if alloc is not None else f"{'n/a':>8}"
+        c_txt = f"{conv:7.0f}" if conv is not None else f"{'never':>7}"
+        print(f"{label:16} {h:5} {target:7.2f} {a_txt} {c_txt}")
 
     if sampler.script_log:
         print("\nscripted meter changes (ovs-ofctl mod-meter):")
