@@ -1,36 +1,36 @@
 ===== FLOWS =====
 OFPST_FLOW reply (OF1.3) (xid=0x2):
- cookie=0x0, duration=44.267s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:01 actions=output:1
- cookie=0x0, duration=44.262s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:02 actions=output:2
- cookie=0x0, duration=44.245s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:01 actions=output:1
- cookie=0x0, duration=44.242s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:03 actions=output:3
- cookie=0x0, duration=44.230s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:01 actions=output:1
- cookie=0x0, duration=44.227s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:04 actions=output:4
- cookie=0x0, duration=44.215s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:01 actions=output:1
- cookie=0x0, duration=44.212s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:05 actions=output:5
- cookie=0x0, duration=44.200s, table=0, n_packets=2415, n_bytes=160318, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:01 actions=output:1
- cookie=0x0, duration=44.197s, table=0, n_packets=23145, n_bytes=178447962, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:64 actions=output:6
- cookie=0x0, duration=44.177s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:02 actions=output:2
- cookie=0x0, duration=44.175s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:03 actions=output:3
- cookie=0x0, duration=44.163s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:02 actions=output:2
- cookie=0x0, duration=44.161s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:04 actions=output:4
- cookie=0x0, duration=44.148s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:02 actions=output:2
- cookie=0x0, duration=44.145s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:05 actions=output:5
- cookie=0x0, duration=44.134s, table=0, n_packets=540, n_bytes=35974, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:02 actions=output:2
- cookie=0x0, duration=44.131s, table=0, n_packets=543, n_bytes=26666501, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:64 actions=output:6
- cookie=0x0, duration=44.106s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:03 actions=output:3
- cookie=0x0, duration=44.103s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:04 actions=output:4
- cookie=0x0, duration=44.090s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:03 actions=output:3
- cookie=0x0, duration=44.085s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:05 actions=output:5
- cookie=0x0, duration=44.073s, table=0, n_packets=441, n_bytes=29439, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:03 actions=output:3
- cookie=0x0, duration=44.070s, table=0, n_packets=444, n_bytes=26642594, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:64 actions=output:6
- cookie=0x0, duration=44.038s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:04 actions=output:4
- cookie=0x0, duration=44.035s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:05 actions=output:5
- cookie=0x0, duration=44.025s, table=0, n_packets=459, n_bytes=30627, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:04 actions=output:4
- cookie=0x0, duration=44.021s, table=0, n_packets=463, n_bytes=24819367, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:64 actions=output:6
- cookie=0x0, duration=43.983s, table=0, n_packets=533, n_bytes=35511, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:05 actions=output:5
- cookie=0x0, duration=43.981s, table=0, n_packets=540, n_bytes=19718801, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:64 actions=output:6
- cookie=0x0, duration=48.258s, table=0, n_packets=87, n_bytes=6054, priority=0 actions=CONTROLLER:65535
+ cookie=0x0, duration=74.733s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=74.721s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=74.673s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=74.666s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=74.624s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=74.615s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=74.585s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=74.575s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=74.550s, table=0, n_packets=5049, n_bytes=334165, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=74.541s, table=0, n_packets=43048, n_bytes=368283715, priority=1,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=74.500s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=74.494s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=74.465s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=74.452s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=74.426s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=74.415s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=74.382s, table=0, n_packets=984, n_bytes=65277, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=74.370s, table=0, n_packets=989, n_bytes=55823905, priority=1,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=74.302s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=74.292s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=74.258s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=74.252s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=74.201s, table=0, n_packets=956, n_bytes=63426, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=74.186s, table=0, n_packets=964, n_bytes=55952578, priority=1,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=74.096s, table=0, n_packets=3, n_bytes=238, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=74.082s, table=0, n_packets=2, n_bytes=140, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=74.044s, table=0, n_packets=932, n_bytes=61832, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:04 actions=output:4
+ cookie=0x0, duration=74.041s, table=0, n_packets=934, n_bytes=29526044, priority=1,in_port=4,dl_src=00:00:00:00:00:04,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=73.955s, table=0, n_packets=946, n_bytes=62770, priority=1,in_port=6,dl_src=00:00:00:00:00:64,dl_dst=00:00:00:00:00:05 actions=output:5
+ cookie=0x0, duration=73.938s, table=0, n_packets=956, n_bytes=56212688, priority=1,in_port=5,dl_src=00:00:00:00:00:05,dl_dst=00:00:00:00:00:64 actions=output:6
+ cookie=0x0, duration=79.421s, table=0, n_packets=87, n_bytes=5910, priority=0 actions=CONTROLLER:65535
 
 ===== METERS =====
 OFPST_METER_CONFIG reply (OF1.3) (xid=0x2):
@@ -45,6 +45,6 @@ band_types: drop
 capabilities: kbps pktps burst stats
 
 ===== KERNEL DATAPATH FLOWS =====
-recirc_id(0),in_port(3),eth(src=00:00:00:00:00:01,dst=00:00:00:00:00:64),eth_type(0x0800),ipv4(frag=no), packets:23145, bytes:178447962, used:2.102s, flags:SFP., actions:4
-recirc_id(0),in_port(4),eth(src=00:00:00:00:00:64,dst=00:00:00:00:00:01),eth_type(0x0800),ipv4(frag=no), packets:5, bytes:620, used:2.102s, flags:FP., actions:3
+recirc_id(0),in_port(4),eth(src=00:00:00:00:00:01,dst=00:00:00:00:00:64),eth_type(0x0800),ipv4(frag=no), packets:43048, bytes:368283715, used:2.105s, flags:SFP., actions:3
+recirc_id(0),in_port(3),eth(src=00:00:00:00:00:64,dst=00:00:00:00:00:01),eth_type(0x0800),ipv4(frag=no), packets:5, bytes:621, used:2.105s, flags:FP., actions:4
 

@@ -1,0 +1,54 @@
+*** Creating network
+*** Adding controller
+Unable to contact the remote controller at 127.0.0.1:6653
+*** Adding hosts:
+h1 h2 h3 h4 h5 server 
+*** Adding switches:
+s1 
+*** Adding links:
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(h1, s1) (100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(h2, s1) (100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(h3, s1) (100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(h4, s1) (100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(h5, s1) (100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(server, s1) 
+*** Configuring hosts
+h1 h2 h3 h4 h5 server 
+*** Starting controller
+c0 
+*** Starting 1 switches
+s1 ...(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+(100.00Mbit) *** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+
+*** Waiting for switch to connect to controller
+*** Waiting for switches to connect
+Timed out after 10 seconds
+Warning: s1 is not connected to a controller
+*** Ping: testing ping reachability
+h1 -> X X X X X 
+h2 -> X X X X X 
+h3 -> X X X X X 
+h4 -> X X X X X 
+h5 -> X X X X X 
+server -> X X X X X 
+*** Results: 100% dropped (0/30 received)
+*** Stopping 1 controllers
+c0 
+*** Stopping 6 links
+......
+*** Stopping 1 switches
+s1 
+*** Stopping 6 hosts
+h1 h2 h3 h4 h5 server 
+*** Done
