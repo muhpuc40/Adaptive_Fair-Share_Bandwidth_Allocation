@@ -39,7 +39,13 @@ INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 HOSTS = ["h1", "h2", "h3"]
 HOST_LINES = {"h1": "-", "h2": "--", "h3": ":"}
 PHASES = ["P1 h1", "P2 h1+h2", "P3 h1+h2+h3", "P4 h1+h3"]
+WHOLE = "Whole run 0-60 s"   # every second, nothing skipped; utilization only
 CAPACITY_MBPS = 80
+SETTLE_S = 5                # skipped at the start of a phase (run_experiments.py)
+MSS_BYTES = 1448            # TCP payload per packet
+UTIL_NOTE = ("\\* 80 Mbps is the managed capacity, not the link limit. Scenario A "
+             "can exceed 100 % because it is unmanaged (measured TCP maximum "
+             "about 89 Mbps).")
 SETS = ("clean", "all")
 
 METRICS = [  # column in *_phases.csv, label, decimals
@@ -48,7 +54,7 @@ METRICS = [  # column in *_phases.csv, label, decimals
     ("h2_mbps", "h2 (Mbps)", 2),
     ("h3_mbps", "h3 (Mbps)", 2),
     ("total_mbps", "Total (Mbps)", 2),
-    ("util_pct", "Utilization (% of 80 Mbps)", 1),
+    ("util_pct", "Utilization (% of 80 Mbps) \\*", 1),
     ("jain", "Jain index", 4),
     ("rtt_mean_ms", "RTT mean (ms)", 2),
     ("rtt_p95_ms", "RTT p95 (ms)", 2),
@@ -57,7 +63,12 @@ METRICS = [  # column in *_phases.csv, label, decimals
     ("h2_retx", "h2 retransmits", 1),
     ("h3_retx", "h3 retransmits", 1),
     ("retx_total", "Retransmits, all hosts", 1),
+    ("h1_retx_pct", "h1 retransmit rate (%)", 2),
+    ("h2_retx_pct", "h2 retransmit rate (%)", 2),
+    ("h3_retx_pct", "h3 retransmit rate (%)", 2),
+    ("retx_total_pct", "Retransmit rate, all hosts (%)", 2),
     ("retx_total_full", "Retransmits incl. first 5 s", 1),
+    ("retx_total_full_pct", "Retransmit rate incl. first 5 s (%)", 2),
     ("cpu_busy_pct", "CPU busy (%)", 1),
 ]
 
@@ -97,6 +108,32 @@ def why_not_clean(run):
     return ", ".join(reasons)
 
 
+def add_derived(run):
+    """Add values computed from the per-second timeline to run["phases"]:
+    retransmit rates per phase and the utilization of the whole run."""
+    timeline = run["timeline"]
+    if len(timeline) != 60:
+        sys.exit(f"{run['tag']}: timeline has {len(timeline)} rows, not 60")
+
+    def rate(rows, hosts):
+        """Retransmits per 100 delivered packets (delivered bytes / MSS)."""
+        retx = sum(num(r[f"{h}_retx"]) or 0 for r in rows for h in hosts)
+        mbit = sum(num(r[f"{h}_mbps"]) or 0 for r in rows for h in hosts)
+        return 100 * retx / (mbit * 1e6 / 8 / MSS_BYTES) if mbit else None
+
+    for name, phase in run["phases"].items():
+        full = [r for r in timeline if r["phase"] == name]
+        settled = full[SETTLE_S:]
+        active = [h for h in HOSTS if h in name]
+        for h in HOSTS:
+            phase[f"{h}_retx_pct"] = (rate(settled, [h]) if h in active
+                                      else None)
+        phase["retx_total_pct"] = rate(settled, active)
+        phase["retx_total_full_pct"] = rate(full, active)
+    mean_mbps = statistics.fmean(float(r["total_mbps"]) for r in timeline)
+    run["phases"][WHOLE] = {"util_pct": 100 * mean_mbps / CAPACITY_MBPS}
+
+
 def load(exp_dir):
     """(finished runs with their data attached, failed runs)."""
     path = os.path.join(exp_dir, "runs.csv")
@@ -113,14 +150,16 @@ def load(exp_dir):
         r["reaction"] = (read_csv(base + "_reaction.csv")
                          if r["scenario"] == "C" else [])
         r["why"] = why_not_clean(r)
+        add_derived(r)
     return ok, [r for r in exp if r["status"] != "ok"]
 
 
 def summarise(runs):
     """{(scenario, phase, metric): (mean, std, n)}"""
+    keys = [(p, m) for p in PHASES for m, _, _ in METRICS]
     return {(s, p, m): stats([num(r["phases"][p][m]) for r in runs
                               if r["scenario"] == s])
-            for s in SCENARIOS for p in PHASES for m, _, _ in METRICS}
+            for s in SCENARIOS for p, m in keys + [(WHOLE, "util_pct")]}
 
 
 def summarise_reaction(runs):
@@ -162,10 +201,13 @@ def c_vs_b(summary):
             diff = f"{c[0] - b[0]:+.{dec}f}" if b[2] and c[2] else "–"
             row += [cell(b, dec), cell(c, dec), diff]
         out.append(row)
+    b, c = summary["B", WHOLE, "util_pct"], summary["C", WHOLE, "util_pct"]
+    diff = f"{c[0] - b[0]:+.1f}" if b[2] and c[2] else "–"
+    out.append([WHOLE, cell(b, 1), cell(c, 1), diff, "–", "–", "–"])
     return out
 
 
-CVB_HEAD = ["Phase", "Util. B (%)", "Util. C (%)", "Gain (% points)",
+CVB_HEAD = ["Phase", "Util. B (%) \\*", "Util. C (%) \\*", "Gain (% points)",
             "Jain B", "Jain C", "Change"]
 
 
@@ -203,7 +245,10 @@ def write_tables(out_dir, sets, summaries, reactions, failed):
     md = ["# Phase 4 results", "",
           "Mean ± sample standard deviation over n runs. The first 5 s of "
           "each phase are left out. A = baseline (no meters), B = static "
-          "16 Mbps per host, C = adaptive.", ""]
+          "16 Mbps per host, C = adaptive.", "",
+          f"Retransmit rate = TCP retransmits / delivered packets, with "
+          f"delivered packets = delivered bytes / {MSS_BYTES}. Throughput and delivered bytes are "
+          "iperf3's per-second counts at the sender.", ""]
     for name in SETS:
         runs = sets[name]
         md += [f"## {'Clean' if name == 'clean' else 'All'} runs "
@@ -211,6 +256,12 @@ def write_tables(out_dir, sets, summaries, reactions, failed):
         if not runs:
             md += ["No runs in this set.", ""]
             continue
+        md += ["### Utilization (% of 80 Mbps) \\*", ""] + md_table(
+            ["Phase"] + list(SCENARIOS.values()),
+            [[p] + [cell(summaries[name][s, p, "util_pct"], 1)
+                    for s in SCENARIOS] for p in PHASES + [WHOLE]])
+        md += [UTIL_NOTE + " The whole-run row is the mean over all 60 s of a "
+               "run, including the first seconds of each phase.", ""]
         for p in PHASES:
             md += [f"### {p}", ""] + md_table(
                 ["Metric"] + list(SCENARIOS.values()),
@@ -218,7 +269,9 @@ def write_tables(out_dir, sets, summaries, reactions, failed):
                             for s in SCENARIOS]
                  for m, label, dec in METRICS
                  if any(summaries[name][s, p, m][2] for s in SCENARIOS)])
+            md += [UTIL_NOTE, ""]
         md += ["### C vs B", ""] + md_table(CVB_HEAD, c_vs_b(summaries[name]))
+        md += [UTIL_NOTE, ""]
         if reactions[name]:
             md += ["### Reaction time of C", "",
                    "alloc_s: event to first meter change of the host that "
@@ -293,12 +346,12 @@ def fig_throughput(runs):
     return fig, "Per-host throughput, mean and std band"
 
 
-def bars(ax, summary, metric, dec):
+def bars(ax, summary, metric, dec, phases=PHASES):
     """Grouped bars: phases on x, one bar per scenario, error bar = std."""
     width = 0.27
     top = 0
     for i, s in enumerate(SCENARIOS):
-        for j, p in enumerate(PHASES):
+        for j, p in enumerate(phases):
             m, sd, n = summary[s, p, metric]
             if not n:
                 continue
@@ -311,8 +364,9 @@ def bars(ax, summary, metric, dec):
                         textcoords="offset points", ha="center", fontsize=6.5,
                         bbox=dict(fc="white", ec="none", pad=0.6), zorder=5)
             top = max(top, m + (sd or 0))
-    ax.set_xticks(range(len(PHASES)),
-                  [p.replace(" ", "\n", 1) for p in PHASES])
+    ax.set_xticks(range(len(phases)),
+                  ["Whole run\n0–60 s" if p == WHOLE else p.replace(" ", "\n", 1)
+                   for p in phases])
     ax.tick_params(axis="x", length=0)
     ax.set_ylim(0, (top or 1) * 1.12)
 
@@ -326,11 +380,15 @@ def scenario_legend(fig, runs):
 
 def fig_utilization(runs, summary):
     fig, ax = plt.subplots(figsize=(7.5, 4), layout="constrained")
-    bars(ax, summary, "util_pct", 1)
+    bars(ax, summary, "util_pct", 1, PHASES + [WHOLE])
+    ax.axvline(len(PHASES) - 0.5, color=MUTED, lw=0.8, alpha=0.5)
     ax.axhline(100, color=MUTED, lw=1, ls="--")
     ax.set_ylim(0, max(118, ax.get_ylim()[1]))
     ax.set_ylabel(f"Utilization (% of C = {CAPACITY_MBPS} Mbps)")
-    ax.set_xlabel("Phase (sending hosts)")
+    ax.set_xlabel("Phase (sending hosts), first 5 s skipped; "
+                  "whole run: all 60 s\n"
+                  "80 Mbps is the managed capacity. A is unmanaged and can "
+                  "exceed 100 % (measured TCP max about 89 Mbps).")
     scenario_legend(fig, runs)
     return fig, "Total utilization per phase, mean ± std"
 
@@ -345,11 +403,13 @@ def fig_jain(runs, summary):
 
 
 def fig_latency(runs, summary):
-    fig, axes = plt.subplots(3, 1, figsize=(7.5, 8.5), layout="constrained")
+    fig, axes = plt.subplots(4, 1, figsize=(7.5, 11), layout="constrained")
     for ax, metric, dec, label in (
             (axes[0], "rtt_mean_ms", 1, "RTT mean (ms)"),
             (axes[1], "rtt_p95_ms", 1, "RTT p95 (ms)"),
-            (axes[2], "retx_total", 0, "TCP retransmits (segments)")):
+            (axes[2], "retx_total", 0, "TCP retransmits (segments)"),
+            (axes[3], "retx_total_pct", 1,
+             "Retransmit rate\n(% of delivered packets)")):
         bars(ax, summary, metric, dec)
         ax.set_ylabel(label)
     top = max(ax.get_ylim()[1] for ax in axes[:2])
@@ -457,7 +517,9 @@ def main():
                       summaries[name], reactions[name])
         print(f"\n=== C vs B, {name.upper()} runs: {len(sets[name])} "
               f"({count_line(sets[name])}) ===")
-        print(text_table(CVB_HEAD, c_vs_b(summaries[name])))
+        print(text_table([h.replace("\\*", "*") for h in CVB_HEAD],
+                         c_vs_b(summaries[name])))
+        print(UTIL_NOTE.replace("\\*", "*"))
     if failed:
         print(f"\n{len(failed)} failed runs have no data: "
               + ", ".join(r["tag"] for r in failed))

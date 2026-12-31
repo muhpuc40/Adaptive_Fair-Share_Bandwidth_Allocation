@@ -238,6 +238,11 @@ every cell. It writes `results/summary.csv`, `results/summary.md` and the figure
 `results/figures/<name>_clean.png` and `<name>_all.png`: throughput over time,
 utilization, Jain index, latency with retransmits, and reaction time of C.
 
+It also derives two values from the timelines: the mean utilization of the whole
+run (all 60 s, nothing skipped), and the TCP retransmit rate (retransmits /
+delivered packets, where packets = delivered bytes / 1448). Utilization is
+relative to the managed 80 Mbps, so the unmanaged scenario A can exceed 100 %.
+
 ## Diagnostic archive (`results/diag_archive/`)
 
 Output of diagnostic runs, kept as evidence and not used as thesis results. From
